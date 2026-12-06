@@ -1,3 +1,17 @@
+## 1.0.0 (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* bump lumenate for 7.1.3 ([187b229](https://github.com/McMyne/morphe-patches/commit/187b2296a497c78152b92ba63de841db90d22c18))
+
+### ✨ New Features
+
+* add ASL Bloom ([1247159](https://github.com/McMyne/morphe-patches/commit/12471599f884f3262e6443e2206f9a7dd1980ad4))
+* add ASL Bloom ([f436839](https://github.com/McMyne/morphe-patches/commit/f4368398ee19f59cd475268d74f828349410bca6))
+* add OfferUp Hide Ads for 2026.38.0 ([4975f35](https://github.com/McMyne/morphe-patches/commit/4975f35ec398f59f646c1828041b4fea708228e0))
+* add Sweepy premium unlock ([046836b](https://github.com/McMyne/morphe-patches/commit/046836bfd1cd73bbfdea85180e7075cc79a0b573))
+* publish Expand and Lumenate patches ([3c257a0](https://github.com/McMyne/morphe-patches/commit/3c257a063ef30b0bd546e34ab67485703a79a124))
+
 ## [1.3.0](https://github.com/jaredcat/morphe-patches/compare/v1.2.0...v1.3.0) (2026-09-24)
 
 ### ✨ New Features
