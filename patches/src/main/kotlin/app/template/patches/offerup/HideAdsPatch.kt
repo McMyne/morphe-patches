@@ -21,7 +21,8 @@ import app.template.patches.shared.Constants.COMPATIBILITY_OFFERUP
 val hideAdsPatch = bytecodePatch(
     name = "Hide Ads",
     description = "Hides Google, Nimbus, Moloco, Liftoff, in-feed promo tiles, Inbox banners, " +
-        "and the Go Premium bar. Note: patching OfferUp breaks the listing map embed " +
+        "the Go Premium bar, Premium upsell banners and menu rows, and Sell-faster promote " +
+        "buttons. Note: patching OfferUp breaks the listing map embed " +
         "(Maps API key is tied to the Play Store signature).",
     default = true,
 ) {

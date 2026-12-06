@@ -19,6 +19,13 @@ import java.security.MessageDigest
  * Also nulls listing-page / Inbox / promo renderers (`InboxAd`, `GoogleBannerAd`,
  * `OUGoogleAd`, custom-native, Premium bar, ItemDetail ads). Does not unlock
  * Premium IAP. Signatures are unique prefixes in OfferUp 2026.38.0.
+ *
+ * McMyne fork addition: first-party Premium merchandising that survives the
+ * ad nulls — the landing-page header merchandising banner (server content
+ * card / PremiumBanner), the Account screen Premium entry point and menu
+ * row, the My Listings "Sell more. Sell faster." strip, and the per-listing
+ * "Sell 2x faster" action (the last two via targeted rewrites, not nulls,
+ * so neighbouring seller actions stay intact).
  */
 internal val hideAdsFeedTilesPatch = rawResourcePatch {
     compatibleWith(COMPATIBILITY_OFFERUP)
@@ -214,6 +221,54 @@ private val FEED_ARRAY_REWRITES = listOf(
             0x2D, 0xB7.toByte(), 0x01, 0x00,
         ),
     ),
+    // MyListingsListItemActionStack actions builder (McMyne fork addition):
+    // never push the SellFaster action, so the per-listing "Sell 2x faster"
+    // button disappears while Share / MarkSold / Archive etc. stay. The push
+    // is guarded by two env booleans; forcing the first guard's register to
+    // false (LoadConstFalse instead of LoadFromEnvironment) makes the
+    // JmpFalseLong always skip the push block. r0 is reloaded before every
+    // later guard, and the two AsyncBreakCheck bytes are inert padding.
+    FeedArrayRewrite(
+        label = "skipSellFasterAction",
+        size = 47,
+        signature = byteArrayOf(
+            0x34, 0x07, 0x00, 0x08, 0x03, 0x00, 0x00, 0x3B,
+            0x04, 0x07, 0x01, 0x3B, 0x02, 0x07, 0x04, 0xB1.toByte(),
+            0x22, 0x05, 0x00, 0x00, 0x04, 0xB1.toByte(), 0x7A, 0x03,
+            0x00, 0x00, 0x02, 0x3B, 0x00, 0x07, 0x07, 0xB3.toByte(),
+            0xC5.toByte(), 0x00, 0x00, 0x00, 0x00, 0x3B, 0x00, 0x07,
+            0x05, 0xB3.toByte(), 0xBB.toByte(), 0x00, 0x00, 0x00, 0x00,
+        ),
+        body = byteArrayOf(
+            0x34, 0x07, 0x00, 0x08, 0x03, 0x00, 0x00, 0x3B,
+            0x04, 0x07, 0x01, 0x3B, 0x02, 0x07, 0x04, 0xB1.toByte(),
+            0x22, 0x05, 0x00, 0x00, 0x04, 0xB1.toByte(), 0x7A, 0x03,
+            0x00, 0x00, 0x02, 0x96.toByte(), 0x00, 0x7E, 0x7E, 0xB3.toByte(),
+            0xC5.toByte(), 0x00, 0x00, 0x00, 0x00, 0x3B, 0x00, 0x07,
+            0x05, 0xB3.toByte(), 0xBB.toByte(), 0x00, 0x00, 0x00, 0x00,
+        ),
+    ),
+    // Account screen LoggedInContent (McMyne fork addition): the Account
+    // section children array gains the "OfferUp Premium" row via
+    // DefineOwnInDenseArray at index 1 (its action content is
+    // PremiumAccountMenuContent, its onClick openManagePremium). Replacing
+    // that one define with a no-op Mov leaves a hole React skips, so the row
+    // never renders; the neighbouring rows (Account settings, Public
+    // profile, Custom profile link) are untouched.
+    FeedArrayRewrite(
+        label = "skipPremiumAccountMenuRow",
+        size = 18,
+        signature = byteArrayOf(
+            0x52, 0x19, 0x23, 0x02, 0x6F, 0x19, 0x1F, 0x00,
+            0x1B, 0x19, 0x5A, 0x17, 0x19, 0x01, 0x44, 0x1F,
+            0x13, 0x40,
+        ),
+        body = byteArrayOf(
+            0x52, 0x19, 0x23, 0x02, 0x6F, 0x19, 0x1F, 0x00,
+            0x1B, 0x19, 0x10, 0x19, 0x19, 0x7E, 0x44, 0x1F,
+            0x13, 0x40,
+        ),
+    ),
 )
 
 private data class FeedArrayRewrite(
@@ -332,6 +387,38 @@ private val FEED_TILE_SIGNATURES = listOf(
         0x89.toByte(), 0x02, 0x01, 0x44, 0x0C, 0x02, 0x00, 0xEE.toByte(),
         0x93.toByte(), 0x00, 0xD5.toByte(), 0x08, 0x0C, 0x00, 0x90.toByte(), 0x0C,
         0xF0.toByte(), 0xB2.toByte(), 0x34, 0x27,
+    ),
+    // --- First-party Premium merchandising surfaces (McMyne fork addition) ---
+    // Landing-page header slot: renders the server-driven home-feed content
+    // card (e.g. "Start selling faster / Try 3-day free trial") or, when no
+    // card is present, the PremiumBanner Browse variant. Merchandising only.
+    "LandingPageHeaderMerchandisingBanner" to byteArrayOf(
+        0x34, 0x03, 0x00, 0x89.toByte(), 0x04, 0x01, 0x3B, 0x02,
+        0x03, 0x00, 0x3B, 0x01, 0x03, 0x01, 0x5E, 0x05,
+        0x01, 0x02, 0x93.toByte(), 0x00, 0x6E, 0x05, 0x02, 0x00,
+    ),
+    // Account screen Premium banner row under the profile header
+    // ("Enjoy Premium benefits for FREE"). Parent of the V2 redesign variant,
+    // so nulling this covers both designs.
+    "PremiumAccountEntryPoint" to byteArrayOf(
+        0x34, 0x07, 0x00, 0x40, 0x08, 0x06, 0x89.toByte(), 0x05,
+        0x01, 0x44, 0x09, 0x05, 0x00, 0x83.toByte(), 0x45, 0x10,
+        0x05, 0x01, 0xF0.toByte(), 0xDA.toByte(), 0x37, 0x08, 0x00, 0x10,
+    ),
+    // Trailing content of the Account section's "OfferUp Premium" menu row:
+    // the "Try for FREE" text and the Premium diamond icon. (The row itself is
+    // dropped by the skipPremiumAccountMenuRow rewrite below.)
+    "PremiumAccountMenuContent" to byteArrayOf(
+        0x89.toByte(), 0x07, 0x01, 0x44, 0x0C, 0x07, 0x00, 0x83.toByte(),
+        0x44, 0x06, 0x07, 0x01, 0xEE.toByte(), 0x93.toByte(), 0x00, 0xD5.toByte(),
+        0x08, 0x06, 0x00, 0x90.toByte(), 0x06, 0xB4.toByte(), 0xC1.toByte(), 0x34,
+    ),
+    // My Listings promotion strip ("Sell more. Sell faster." + rocket icon +
+    // chevron), fed by useMyListingsPromotionBanner / Promote Plus config.
+    "MyListingsPromotionBanner" to byteArrayOf(
+        0x34, 0x02, 0x00, 0x41, 0x0C, 0x01, 0x00, 0x00,
+        0x00, 0x89.toByte(), 0x07, 0x01, 0x45, 0x04, 0x07, 0x00,
+        0x46, 0xBE.toByte(), 0x44, 0x0B, 0x07, 0x01, 0xFC.toByte(), 0x44,
     ),
 )
 
