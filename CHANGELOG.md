@@ -1,3 +1,9 @@
+## [1.1.1](https://github.com/McMyne/morphe-patches/compare/v1.1.0...v1.1.1) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* **offerup:** hide Item Dashboard promote surfaces ([b84702c](https://github.com/McMyne/morphe-patches/commit/b84702c68f6e77cd7f33f4f874d3c597a55308fc))
+
 ## [1.1.0](https://github.com/McMyne/morphe-patches/compare/v1.0.0...v1.1.0) (2026-12-06)
 
 ### ✨ New Features

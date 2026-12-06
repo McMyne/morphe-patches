@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-06T12:26:08",
-  "description": "## [1.1.0](https://github.com/McMyne/morphe-patches/compare/v1.0.0...v1.1.0) (2026-12-06)\n\n### ✨ New Features\n\n* **offerup:** hide Premium merchandising surfaces ([67f2e13](https://github.com/McMyne/morphe-patches/commit/67f2e1362bc9a48e72d87a372b7a6249954b7c00))",
-  "download_url": "https://github.com/McMyne/morphe-patches/releases/download/v1.1.0/patches-1.1.0.mpp",
+  "created_at": "2026-12-06T12:45:45",
+  "description": "## [1.1.1](https://github.com/McMyne/morphe-patches/compare/v1.1.0...v1.1.1) (2026-12-06)\n\n### 🐛 Bug Fixes\n\n* **offerup:** hide Item Dashboard promote surfaces ([b84702c](https://github.com/McMyne/morphe-patches/commit/b84702c68f6e77cd7f33f4f874d3c597a55308fc))",
+  "download_url": "https://github.com/McMyne/morphe-patches/releases/download/v1.1.1/patches-1.1.1.mpp",
   "signature_download_url": "",
-  "version": "1.1.0"
+  "version": "1.1.1"
 }
