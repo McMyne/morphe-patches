@@ -26,6 +26,13 @@ import java.security.MessageDigest
  * row, the My Listings "Sell more. Sell faster." strip, and the per-listing
  * "Sell 2x faster" action (the last two via targeted rewrites, not nulls,
  * so neighbouring seller actions stay intact).
+ *
+ * v1.1.1: the Item Dashboard (per-listing management screen) promote spots —
+ * the bottom "Sell faster with promotions" card (the SellFasterBanner
+ * component, nulled) and the "Sell 2x faster" button beside Mark sold
+ * (a targeted rewrite inside SellingItemDashboardScreenInternal's
+ * active-state branch only, so the sold-state Archive / Sell another /
+ * Rate buyer actions and the Mark sold button itself stay intact).
  */
 internal val hideAdsFeedTilesPatch = rawResourcePatch {
     compatibleWith(COMPATIBILITY_OFFERUP)
@@ -269,6 +276,35 @@ private val FEED_ARRAY_REWRITES = listOf(
             0x13, 0x40,
         ),
     ),
+    // SellingItemDashboardScreenInternal, active (not-sold) branch
+    // (McMyne fork addition, v1.1.1): in this state the secondary action
+    // button is the "Sell 2x faster" promote button — its props are built
+    // here (Promote start icon, testId
+    // "item-dashboard-screen.sell-faster-button", sell2xFaster label) and
+    // its visibility flag is loaded with `Mov r25, r4`. Replacing that Mov
+    // with LoadConstFalse makes the render guard take the app's own
+    // hidden path (a false child, which React ignores). The sold-state
+    // branches load the same register separately, so Archive / Sell
+    // another / Rate buyer are unaffected, and the primary Mark sold
+    // button is guarded by a different register and stays untouched.
+    FeedArrayRewrite(
+        label = "skipDashboardSellFasterButton",
+        size = 40,
+        signature = byteArrayOf(
+            0x45, 0x32, 0x19, 0x54, 0xFC.toByte(), 0x63, 0x91.toByte(), 0x31,
+            0x15, 0x56, 0x01, 0x00, 0x91.toByte(), 0x35, 0xF8.toByte(), 0x1D,
+            0x01, 0x00, 0x10, 0x33, 0x18, 0x10, 0x36, 0x16,
+            0x10, 0x30, 0x14, 0x10, 0x34, 0x13, 0x95.toByte(), 0x20,
+            0x10, 0x19, 0x04, 0xAF.toByte(), 0xE4.toByte(), 0x00, 0x00, 0x00,
+        ),
+        body = byteArrayOf(
+            0x45, 0x32, 0x19, 0x54, 0xFC.toByte(), 0x63, 0x91.toByte(), 0x31,
+            0x15, 0x56, 0x01, 0x00, 0x91.toByte(), 0x35, 0xF8.toByte(), 0x1D,
+            0x01, 0x00, 0x10, 0x33, 0x18, 0x10, 0x36, 0x16,
+            0x10, 0x30, 0x14, 0x10, 0x34, 0x13, 0x95.toByte(), 0x20,
+            0x96.toByte(), 0x19, 0x7E, 0xAF.toByte(), 0xE4.toByte(), 0x00, 0x00, 0x00,
+        ),
+    ),
 )
 
 private data class FeedArrayRewrite(
@@ -419,6 +455,18 @@ private val FEED_TILE_SIGNATURES = listOf(
         0x34, 0x02, 0x00, 0x41, 0x0C, 0x01, 0x00, 0x00,
         0x00, 0x89.toByte(), 0x07, 0x01, 0x45, 0x04, 0x07, 0x00,
         0x46, 0xBE.toByte(), 0x44, 0x0B, 0x07, 0x01, 0xFC.toByte(), 0x44,
+    ),
+    // Item Dashboard bottom promo card (McMyne fork addition, v1.1.1):
+    // title "Sell faster with promotions" (intl key
+    // my-offers.item-dashboard.promo-banner-title), subtitle "Twice as
+    // likely to sell", an in-banner "Sell 2x faster" button and a close
+    // affordance — testIds item-dashboard-screen.sell-faster.*. Pure
+    // promotion; the dashboard renders it as an optional child, so a null
+    // return simply omits the card.
+    "ItemDashboardSellFasterBanner" to byteArrayOf(
+        0x34, 0x04, 0x00, 0x40, 0x05, 0x05, 0x89.toByte(), 0x03,
+        0x01, 0x45, 0x06, 0x03, 0x00, 0x78, 0xDC.toByte(), 0x45,
+        0x09, 0x03, 0x01, 0x85.toByte(), 0x5C, 0x37, 0x05, 0x00,
     ),
 )
 
