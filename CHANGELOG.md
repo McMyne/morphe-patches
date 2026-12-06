@@ -1,3 +1,9 @@
+## [1.1.0](https://github.com/McMyne/morphe-patches/compare/v1.0.0...v1.1.0) (2026-12-06)
+
+### ✨ New Features
+
+* **offerup:** hide Premium merchandising surfaces ([67f2e13](https://github.com/McMyne/morphe-patches/commit/67f2e1362bc9a48e72d87a372b7a6249954b7c00))
+
 ## 1.0.0 (2026-12-06)
 
 ### 🐛 Bug Fixes

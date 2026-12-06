@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "patches": [
     {
       "name": "Disable Analytics",
@@ -35,7 +35,7 @@
     },
     {
       "name": "Hide Ads",
-      "description": "Hides Google, Nimbus, Moloco, Liftoff, in-feed promo tiles, Inbox banners, and the Go Premium bar. Note: patching OfferUp breaks the listing map embed (Maps API key is tied to the Play Store signature).",
+      "description": "Hides Google, Nimbus, Moloco, Liftoff, in-feed promo tiles, Inbox banners, the Go Premium bar, Premium upsell banners and menu rows, and Sell-faster promote buttons. Note: patching OfferUp breaks the listing map embed (Maps API key is tied to the Play Store signature).",
       "default": true,
       "category": null,
       "dependencies": [
